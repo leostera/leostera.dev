@@ -50,7 +50,7 @@ export const sections: readonly { id: StageId | 'ethos'; heading: string; body: 
   {
     id: 'ethos',
     heading: 'Supervision trees all the way down',
-    body: 'All of this traces back to what I soaked up in the Erlang ecosystem: actors, message passing, supervision trees, and a love for the actor model that never left. That same ethos powers {midgard} for serverless Elixir, Erlang, and Gleam, alongside {datafox} for streaming datalog and {poneglyph} for graphs at the edge.',
+    body: 'All of this traces back to what I soaked up in the Erlang ecosystem: actors, message passing, supervision trees, and a love for the actor model that never left. Underneath the stack sit two foundations: {datafox}, a fast streaming datalog engine I use to build tools, and {poneglyph}, a Cloudflare-native graph database I use to build systems.',
   },
 ];
 

@@ -10,17 +10,18 @@ type NodeLayout = {
   w: number;
   h: number;
   step: string;
-  /** Optional second line of tool names when three tools share a box. */
-  splitTools?: boolean;
+  /** Compact horizontal substrate bar layout. */
+  wide?: boolean;
 };
 
 const nodes: readonly NodeLayout[] = [
   { id: 'coordinate', x: 330, y: 28, w: 320, h: 68, step: 'SUPERVISION' },
-  { id: 'spec', x: 38, y: 182, w: 146, h: 74, step: '01' },
-  { id: 'workspace', x: 210, y: 182, w: 146, h: 74, step: '02' },
-  { id: 'edit', x: 382, y: 182, w: 146, h: 74, step: '03' },
-  { id: 'check', x: 554, y: 182, w: 146, h: 74, step: '04' },
-  { id: 'runtime', x: 762, y: 182, w: 180, h: 74, step: '05', splitTools: true },
+  { id: 'spec', x: 38, y: 176, w: 146, h: 74, step: '01' },
+  { id: 'workspace', x: 210, y: 176, w: 146, h: 74, step: '02' },
+  { id: 'edit', x: 382, y: 176, w: 146, h: 74, step: '03' },
+  { id: 'check', x: 554, y: 176, w: 146, h: 74, step: '04' },
+  { id: 'substrate', x: 38, y: 344, w: 662, h: 42, step: 'TOOL ENGINE', wide: true },
+  { id: 'production', x: 762, y: 176, w: 180, h: 74, step: '05' },
 ];
 
 type Edge = {
@@ -51,36 +52,40 @@ const edges: readonly Edge[] = [
   },
   {
     d: 'M 490 96 L 490 116 L 852 116 L 852 132',
-    stages: ['coordinate', 'runtime'],
+    stages: ['coordinate', 'production'],
     feedback: true,
   },
   // Classic left-to-right SDLC flow
-  { d: 'M 184 219 L 206 219', stages: ['spec', 'workspace'] },
-  { d: 'M 356 219 L 378 219', stages: ['workspace', 'edit'] },
-  { d: 'M 528 219 L 550 219', stages: ['edit', 'check'] },
+  { d: 'M 184 213 L 206 213', stages: ['spec', 'workspace'] },
+  { d: 'M 356 213 L 378 213', stages: ['workspace', 'edit'] },
+  { d: 'M 528 213 L 550 213', stages: ['edit', 'check'] },
   {
-    d: 'M 700 219 L 758 219',
-    stages: ['check', 'runtime'],
-    label: { x: 730, y: 209, text: 'deploy' },
+    d: 'M 700 213 L 758 213',
+    stages: ['check', 'production'],
+    label: { x: 730, y: 203, text: 'deploy' },
   },
-  // Nested feedback loops (inner to outer)
+  // Nested feedback loops inside Dev Machine
   {
-    d: 'M 604 256 C 604 282, 478 282, 478 260',
+    d: 'M 604 250 C 604 276, 478 276, 478 254',
     stages: ['check', 'edit'],
     feedback: true,
-    label: { x: 541, y: 290, text: 'lint feedback' },
+    label: { x: 541, y: 284, text: 'lint feedback' },
   },
   {
-    d: 'M 128 256 C 128 340, 636 340, 636 260',
+    d: 'M 128 250 C 128 324, 636 324, 636 254',
     stages: ['spec', 'check'],
     feedback: true,
-    label: { x: 382, y: 336, text: 'traces → tests' },
+    label: { x: 382, y: 320, text: 'traces → tests' },
   },
+  // Tool engine powering the dev tools
+  { d: 'M 627 344 L 627 254', stages: ['substrate', 'check'], feedback: true },
+  { d: 'M 111 344 L 111 254', stages: ['substrate', 'spec'], feedback: true },
+  // Outer production feedback loop back to Spec
   {
-    d: 'M 852 256 L 852 384 C 852 394, 844 394, 834 394 L 114 394 C 102 394, 96 388, 96 378 L 96 260',
-    stages: ['runtime', 'spec'],
+    d: 'M 852 250 L 852 414 C 852 424, 844 424, 834 424 L 22 424 C 12 424, 10 416, 10 406 L 10 223 C 10 215, 14 213, 22 213 L 34 213',
+    stages: ['production', 'spec'],
     feedback: true,
-    label: { x: 474, y: 412, text: 'production behavior & faults → spec' },
+    label: { x: 470, y: 441, text: 'production behavior & faults → spec' },
   },
 ];
 
@@ -91,17 +96,22 @@ function renderNode(n: NodeLayout): string {
   const toolNames = projectsForStage(n.id).map((p) => p.name);
   const cx = n.x + n.w / 2;
 
-  const toolsSvg = n.splitTools
-    ? `<text class="dg-tools" x="${cx}" y="${n.y + 53}" text-anchor="middle">${esc(toolNames.slice(0, 2).join(' · '))}</text>
-        <text class="dg-tools" x="${cx}" y="${n.y + 66}" text-anchor="middle">${esc(toolNames.slice(2).join(' · '))}</text>`
-    : `<text class="dg-tools" x="${cx}" y="${n.y + 58}" text-anchor="middle">${esc(toolNames.join(' · '))}</text>`;
+  if (n.wide) {
+    return `
+      <g class="dg-node" data-stage="${n.id}" tabindex="0" role="button" aria-label="${esc(stage.label)}: ${esc(toolNames.join(', '))}">
+        <rect class="dg-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" />
+        <text class="dg-step" x="${n.x + 16}" y="${n.y + 25}" text-anchor="start">${esc(n.step)}</text>
+        <text class="dg-title" x="${cx}" y="${n.y + 26}" text-anchor="middle">${esc(toolNames.join(' · '))} — a tool for building tools</text>
+        <text class="dg-tools" x="${n.x + n.w - 16}" y="${n.y + 25}" text-anchor="end">streaming datalog</text>
+      </g>`;
+  }
 
   return `
       <g class="dg-node" data-stage="${n.id}" tabindex="0" role="button" aria-label="${esc(stage.label)}: ${esc(toolNames.join(', '))}">
         <rect class="dg-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" />
         <text class="dg-step" x="${cx}" y="${n.y + 18}" text-anchor="middle">${esc(n.step)}</text>
         <text class="dg-title" x="${cx}" y="${n.y + 39}" text-anchor="middle">${esc(stage.label)}</text>
-        ${toolsSvg}
+        <text class="dg-tools" x="${cx}" y="${n.y + 58}" text-anchor="middle">${esc(toolNames.join(' · '))}</text>
       </g>`;
 }
 
@@ -137,7 +147,7 @@ export const sdlcDiagram = `
     </div>
 
     <div class="diagram-stage" data-active="all">
-      <div class="dg-scroll"><svg class="dg-svg" viewBox="0 0 980 426" role="img" aria-label="Left-to-right software development lifecycle from dev machine to production, with a supervision plane above and feedback loops below">
+      <div class="dg-scroll"><svg class="dg-svg" viewBox="0 0 980 456" role="img" aria-label="Left-to-right software development lifecycle from dev machine to production, with a supervision plane above, datafox powering the tools, and feedback loops below">
         <defs>
           <marker id="dg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="currentColor" />
@@ -147,10 +157,10 @@ export const sdlcDiagram = `
         <rect class="dg-plane" x="20" y="14" width="940" height="94" rx="14" />
         <text class="dg-zone-label" x="34" y="29">SUPERVISION PLANE</text>
 
-        <rect class="dg-zone" x="20" y="136" width="700" height="230" rx="14" />
+        <rect class="dg-zone" x="20" y="136" width="700" height="266" rx="14" />
         <text class="dg-zone-label" x="36" y="158">DEV MACHINE</text>
 
-        <rect class="dg-zone" x="746" y="136" width="214" height="230" rx="14" />
+        <rect class="dg-zone" x="746" y="136" width="214" height="266" rx="14" />
         <text class="dg-zone-label" x="762" y="158">PRODUCTION · EDGE</text>
 
         <g class="dg-actor">
@@ -170,7 +180,7 @@ export const sdlcDiagram = `
 
       <div class="diagram-detail" aria-live="polite">
         <div class="detail-panel is-active" data-panel="all">
-          <p class="detail-text"><strong>Dev machine to production, supervised.</strong> Work moves left to right — spec, workspace, edit, check, deploy — while tight feedback loops pull lints, spec traces, and production behavior back into the cycle under one supervision plane.</p>
+          <p class="detail-text"><strong>Dev machine to production, supervised.</strong> Work moves left to right — spec, workspace, edit, check, deploy — built on datafox for tools and poneglyph for edge systems, under one supervision plane.</p>
         </div>${stages
           .map((s) => {
             const tools = projectsForStage(s.id);
