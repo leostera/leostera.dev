@@ -2,7 +2,7 @@ import { projects, type Project } from './projects.ts';
 
 /** Why these tools exist. */
 const pitch =
-  "I build tools to make us a thousand times more productive, and our code and systems a thousand times better, more correct and faster. Each one grows out of work I've done before.";
+  "These are the tools I built to help me build with agents: a thousand times more productive, with better code and more correct, faster systems. Each one grows out of work I've done before.";
 const traits = ['Free or cheap', 'Stupidly fast', 'Agent-first', 'Cloudflare-native'];
 
 const escape = (s: string) =>
@@ -30,7 +30,7 @@ export const landing = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>leostera.dev: tools for 1000× better software</title>
+  <title>Hi, I'm Leo: tools I built to build with agents</title>
   <meta name="description" content="${escape(pitch)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/site.css">
@@ -40,8 +40,7 @@ export const landing = `<!doctype html>
 <body>
   <main>
     <header>
-      <p class="kicker"><span class="wave" aria-hidden="true">👋</span> leostera.dev</p>
-      <h1>Tools for <span class="x1000">1000×</span> better software.</h1>
+      <h1>Hi, I'm <span class="name-mark">Leo</span> <span class="wave" aria-hidden="true">👋</span></h1>
       <p class="lede">${escape(pitch)}</p>
       <ul class="traits">${traits.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>
     </header>
@@ -63,7 +62,7 @@ export const cardsCss = projects
 
 export const llms = `# leostera.dev
 
-Tools for 1000x better software, by Leandro Ostera. ${pitch}
+Hi, I'm Leo (Leandro Ostera). ${pitch}
 Free or cheap, stupidly fast, agent-first, Cloudflare-native.
 
 ${projects.map((p) => `- [${p.name}](${p.url.href}): ${p.tagline}`).join('\n')}
