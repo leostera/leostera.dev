@@ -59,9 +59,9 @@ export const stages: readonly Stage[] = [
   {
     id: 'coordinate',
     label: 'Coordinate',
-    job: 'Traceable agent mail',
+    job: 'Agent workspace & mail',
     detail:
-      'Local agents and cloud bots need to message each other directly in a way humans can inspect, so engineers act as supervisors instead of message proxies.',
+      'Axo runs local and cloud agent sessions across your machines, and clank.im lets them message each other in a way humans can trace — so engineers act as supervisors instead of message proxies.',
   },
   {
     id: 'runtime',
@@ -78,6 +78,7 @@ export const projects: readonly Project[] = [
   project({ name: 'cargo-gc', url: 'https://cargo-gc.leostera.dev', tagline: 'Self-compacting ./target directory for Cargo projects', icon: 'cargo-gc.svg', stage: 'workspace' }),
   project({ name: 'agent mode', url: 'https://agent-mode.leostera.dev', tagline: 'Your coding agent at the cursor, in Neovim', icon: 'agent-mode.svg', stage: 'edit' }),
   project({ name: 'semguard', url: 'https://semguard.leostera.dev', tagline: 'Fast semantic lints enforced at every agent turn', icon: 'semguard.svg', stage: 'check' }),
+  project({ name: 'axo', url: 'https://github.com/leostera/axo', tagline: 'Agentic workspace for local and cloud agents across Mac, iPhone, and web', icon: 'axo.png', stage: 'coordinate' }),
   project({ name: 'clank.im', url: 'https://clank.im', tagline: 'Traceable email for local and cloud agents', icon: 'clank.svg', stage: 'coordinate' }),
   project({ name: 'midgard', url: 'https://midgard.leostera.dev', tagline: 'Serverless Elixir, Erlang, and Gleam', icon: 'midgard.svg', stage: 'runtime' }),
   project({ name: 'datafox', url: 'https://datafox.leostera.dev', tagline: 'Fast, streaming, embeddable datalog engine', icon: 'datafox.svg', stage: 'runtime' }),

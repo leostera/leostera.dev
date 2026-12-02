@@ -160,7 +160,7 @@ export const sdlcDiagram = `
 
       <div class="diagram-detail" aria-live="polite">
         <div class="detail-panel is-active" data-panel="all">
-          <p class="detail-text"><strong>One supervised loop.</strong> Specs generate traces for tests, semantic lints guard every edit turn, copy-on-write workspaces keep parallel branches cheap, and traceable agent mail lets humans supervise instead of proxying messages.</p>
+          <p class="detail-text"><strong>One supervised loop.</strong> Specs generate traces for tests, semantic lints guard every edit turn, copy-on-write workspaces keep parallel branches cheap, and axo + clank.im let you run and trace local and cloud agents as a supervisor instead of a message proxy.</p>
         </div>${stages
           .map((s) => {
             const tools = projectsForStage(s.id);

@@ -45,7 +45,7 @@ export const sections: readonly { id: StageId | 'ethos'; heading: string; body: 
   {
     id: 'coordinate',
     heading: 'Supervisors, not message proxies',
-    body: 'Many agents now run on many machines at once, including cloud bots. Helping them talk to each other in a way humans can trace matters, so we stop acting as human message proxies and start acting as supervisors. {clank.im} gives local and cloud agents traceable mail.',
+    body: 'Many agents now run on many machines at once, including cloud bots. {axo} gives you a workspace to run and supervise local and cloud agent sessions across your machines, and {clank.im} lets them talk to each other in a way humans can trace — so we stop acting as human message proxies and start acting as supervisors.',
   },
   {
     id: 'ethos',
@@ -67,7 +67,7 @@ const toolRow = (p: Project) => `
             <span class="tool-tagline">${escape(p.tagline)}</span>
           </span>
           <span class="tool-stage">${escape(stageLabel.get(p.stage)!)}</span>
-          <span class="tool-host">${escape(p.url.host)}<span class="tool-arrow" aria-hidden="true">↗</span></span>
+          <span class="tool-host">${escape(p.url.pathname === '/' ? p.url.host : p.url.host + p.url.pathname)}<span class="tool-arrow" aria-hidden="true">↗</span></span>
         </a>
       </li>`;
 
