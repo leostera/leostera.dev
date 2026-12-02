@@ -129,7 +129,7 @@ function renderEdge(e: Edge): string {
 
 /** Interactive monochrome SVG of the dev-to-production SDLC and its supervision plane. */
 export const sdlcDiagram = `
-  <section class="diagram-section" aria-labelledby="sdlc-heading">
+  <section class="diagram-section" id="lifecycle" aria-labelledby="sdlc-heading">
     <div class="diagram-head">
       <div>
         <h2 id="sdlc-heading">From dev machine to production</h2>

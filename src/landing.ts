@@ -19,38 +19,43 @@ const linked = (body: string) =>
 
 const plain = (body: string) => body.replace(/\{([^}]+)\}/g, (_, name: string) => projectNamed(name).name);
 
-/** Opening authority and worldview. */
+/** Opening thesis. */
 export const opening = [
-  "I've been writing code for over 25 years. I work at Cloudflare, and before that I worked at Spotify and Klarna. I've always been obsessed with tools that make engineers more productive.",
-  'Software engineering is turning into running systems of agents that produce software. Look at it as a system and the bottlenecks jump out: disk space, code quality, formal verification, and coordination between agents.',
+  "Hi, I'm Leo 👋 — I work at Cloudflare, and before that Spotify and Klarna. I build tools to make us a thousand times more productive, with better code and more correct, faster systems.",
+  "Software engineering is no longer typing every line by hand. It's designing and supervising systems of agents that produce software. Once you see the lifecycle as a system, the real bottlenecks aren't the models — they're the feedback loops around them.",
 ] as const;
 
-/** Editorial essays walking through each job in the SDLC. */
-export const sections: readonly { id: StageId | 'ethos'; heading: string; body: string }[] = [
+/** Manifesto chapters walking through each job in the SDLC. */
+export const sections: readonly { num: string; id: StageId | 'ethos'; heading: string; body: string }[] = [
   {
+    num: '01',
     id: 'workspace',
-    heading: 'Ten times more projects on the same machine',
-    body: 'When agents work in parallel, a single laptop suddenly holds ten times as many checkouts and build directories. Disk space becomes a bottleneck for both source trees and build artifacts. {twig} creates copy-on-write git worktrees in milliseconds, and {cargo-gc} keeps Rust ./target directories compact automatically.',
+    heading: 'Workspaces must be cheap enough to multiply',
+    body: 'Ten agents on one machine means ten times as many checkouts and ten times as many build directories. Disk space stops being an afterthought and becomes a bottleneck for both source trees and build artifacts. {twig} gives every branch a copy-on-write git worktree in milliseconds, and {cargo-gc} keeps Rust ./target directories compact automatically.',
   },
   {
+    num: '02',
     id: 'check',
-    heading: 'Defining code quality at agent speed',
-    body: 'Projects span more languages and grow faster than ever, so maintaining code quality — and being explicit about what good code even means — is changing. {semguard} lets you codify those rules and hammers code into shape at every agent turn. And when you step into the editor yourself, {agent mode} puts the agent right at your cursor in Neovim.',
+    heading: 'Taste must be executable',
+    body: 'Projects span more languages and grow faster than any human can police line by line, so what code quality means — and how we hold the line on it — has to change. {semguard} lets you codify those rules and hammers code into shape at every agent turn. When you step into the editor yourself, {agent mode} puts the agent straight at your cursor in Neovim.',
   },
   {
+    num: '03',
     id: 'spec',
-    heading: 'Specs, proofs, and traces in one loop',
-    body: 'As systems get more complex, we need better ways to understand how they behave. Formal specification is finally cheap enough to use every day, but today drafting a TLA+ spec, turning it into proofs, and generating traces to feed back into tests are all disconnected steps. {spock} pulls them into one fast language hooked straight into the development lifecycle.',
+    heading: 'Specs, proofs, and traces belong in one loop',
+    body: 'As systems get more complex, we need sharper ways to know how they behave. Formal specification is finally cheap enough to use every day, yet drafting a TLA+ spec, turning it into proofs, and generating traces to feed back into tests are still disconnected chores. {spock} collapses them into one fast language wired directly into the development lifecycle.',
   },
   {
+    num: '04',
     id: 'coordinate',
-    heading: 'Supervisors, not message proxies',
-    body: 'Many agents now run on many machines at once, including cloud bots. {axo} gives you a workspace to run and supervise local and cloud agent sessions across your machines, and {clank.im} lets them talk to each other in a way humans can trace — so we stop acting as human message proxies and start acting as supervisors.',
+    heading: 'Humans should be supervisors, not message proxies',
+    body: 'Agents now run across laptops and cloud sandboxes at the same time. If you are copy-pasting context between terminals, you are the bottleneck. {axo} is the workspace for running local and cloud agent sessions from anywhere, and {clank.im} gives them traceable mail — so they talk directly and we supervise.',
   },
   {
+    num: '05',
     id: 'ethos',
     heading: 'Supervision trees all the way down',
-    body: 'All of this traces back to what I soaked up in the Erlang ecosystem: actors, message passing, supervision trees, and a love for the actor model that never left. Underneath the stack sit two foundations: {datafox}, a fast streaming datalog engine I use to build tools, and {poneglyph}, a Cloudflare-native graph database I use to build systems.',
+    body: 'None of this is accidental: it comes straight from what I soaked up in the Erlang ecosystem — actors, message passing, supervision trees, and a love for the actor model that never left. Underneath the stack sit two foundations: {datafox}, a fast streaming datalog engine I use to build tools, and {poneglyph}, a Cloudflare-native graph database I use to build systems.',
   },
 ];
 
@@ -77,7 +82,7 @@ export const landing = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Hi, I'm Leo — tools for building with agents</title>
+  <title>How I build with AI — leostera.dev</title>
   <meta name="description" content="${escape(opening.join(' '))}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/site.css">
@@ -87,6 +92,7 @@ export const landing = `<!doctype html>
   <nav class="topbar" aria-label="Site">
     <a class="brand" href="/">leostera.dev</a>
     <div class="top-links">
+      <a href="#lifecycle">Lifecycle</a>
       <a href="#tools">Tools</a>
       <a href="https://github.com/leostera">GitHub</a>
       <a href="https://leostera.com">Writing</a>
@@ -96,7 +102,8 @@ export const landing = `<!doctype html>
 
   <main>
     <header class="hero prose">
-      <h1>Hi, I'm Leo <span class="wave" aria-hidden="true">👋</span></h1>
+      <p class="kicker">leostera.dev · field notes</p>
+      <h1>How I build with AI.</h1>
       <p class="lead">${escape(opening[0])}</p>
       <p>${escape(opening[1])}</p>
       <ul class="principles" aria-label="Design principles">${principles.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>
@@ -104,12 +111,15 @@ export const landing = `<!doctype html>
 
     ${sdlcDiagram}
 
-    <article class="narrative prose" aria-label="Why these tools exist">${sections
+    <article class="narrative prose" aria-label="How I build with AI">${sections
       .map(
         (s) => `
       <section class="chapter" data-chapter="${s.id}">
-        <h2>${escape(s.heading)}</h2>
-        <p>${linked(s.body)}</p>
+        <span class="chapter-num" aria-hidden="true">${s.num}</span>
+        <div>
+          <h2>${escape(s.heading)}</h2>
+          <p>${linked(s.body)}</p>
+        </div>
       </section>`,
       )
       .join('')}
@@ -117,7 +127,7 @@ export const landing = `<!doctype html>
 
     <section class="index" id="tools" aria-labelledby="tools-heading">
       <div class="index-head">
-        <h2 id="tools-heading">All tools</h2>
+        <h2 id="tools-heading">The stack</h2>
         <span class="index-count">${projects.length} projects</span>
       </div>
       <ul class="tool-list">${projects.map(toolRow).join('')}
@@ -137,19 +147,17 @@ export const landing = `<!doctype html>
 </html>
 `;
 
-export const llms = `# leostera.dev
-
-Hi, I'm Leo (Leandro Ostera).
+export const llms = `# How I build with AI — leostera.dev
 
 ${opening.join('\n\n')}
 
 Principles: ${principles.join(', ')}.
 
-## The lifecycle
+## The manifesto
 
-${sections.map((s) => `### ${s.heading}\n\n${plain(s.body)}`).join('\n\n')}
+${sections.map((s) => `### ${s.num}. ${s.heading}\n\n${plain(s.body)}`).join('\n\n')}
 
-## Tools
+## The stack
 
 ${projects.map((p) => `- [${p.name}](${p.url.href}) (${stageLabel.get(p.stage)}): ${p.tagline}`).join('\n')}
 `;
