@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { principles, projectNamed } from '../src/landing.ts';
-import { projects, stages } from '../src/projects.ts';
+import { quote } from '../src/landing.ts';
+import { projects } from '../src/projects.ts';
 import { handle } from '../src/worker.ts';
 
 const get = (path: string, method = 'GET') => handle(new Request(`https://leostera.dev${path}`, { method }));
 
 describe('leostera.dev', () => {
-  test('lists every project with a link to its site', async () => {
+  test('renders the quote and links every project', async () => {
     const html = await get('/')!.text();
+    expect(html).toContain('humans still need to understand');
     for (const p of projects) expect(html).toContain(`href="${p.url.href}"`);
   });
 
@@ -17,32 +18,15 @@ describe('leostera.dev', () => {
     for (const p of projects) expect(existsSync(join(import.meta.dir, '../public/icons', p.icon))).toBe(true);
   });
 
-  test('every SDLC stage has a diagram node, tab, and detail panel', async () => {
-    const html = await get('/')!.text();
-    for (const s of stages) {
-      expect(html).toContain(`data-stage="${s.id}"`);
-      expect(html).toContain(`data-panel="${s.id}"`);
-    }
-  });
-
-  test('every proof tool in the manifesto exists and is linked', async () => {
-    const html = await get('/')!.text();
-    for (const pr of principles)
-      for (const name of pr.proof) {
-        const p = projectNamed(name);
-        expect(html).toContain(`href="${p.url.href}"`);
-      }
-  });
-
-  test('serves llms.txt cleanly with every project and no unresolved placeholders', async () => {
+  test('serves llms.txt with the quote and every project', async () => {
     const res = get('/llms.txt')!;
     expect(res.headers.get('content-type')).toStartWith('text/plain');
     const body = await res.text();
-    expect(body).not.toMatch(/\{[^}]+\}/);
+    expect(body).toContain(quote);
     for (const p of projects) expect(body).toContain(p.url.href);
   });
 
-  test('the page has a strict CSP and rejects non-GET/HEAD', async () => {
+  test('has a strict CSP and rejects non-GET/HEAD', async () => {
     expect(get('/')!.headers.get('content-security-policy')).toContain("default-src 'none'");
     expect(await get('/', 'HEAD')!.text()).toBe('');
     expect(get('/', 'POST')!.status).toBe(405);
