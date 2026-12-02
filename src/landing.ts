@@ -1,47 +1,5 @@
-import { projects, type Project } from './projects.ts';
-
-/** Who I am, in the first lines. */
-const intro =
-  "I've been writing code for over 25 years. I work at Cloudflare, and before that I worked at Spotify and Klarna.";
-
-/** Why these tools exist. */
-const why =
-  "I've always been obsessed with tools that make engineers more productive. Now that software engineering is turning into running systems of agents that write the software, I keep running into bottlenecks in how we build it:";
-
-/** A bottleneck in building software with agents, and the tools I built for it. */
-type Bottleneck = {
-  title: string;
-  /** Prose; `{name}` links the project with that name. */
-  body: string;
-};
-
-export const bottlenecks: readonly Bottleneck[] = [
-  {
-    title: 'Space',
-    body: 'We run ten times more projects on the same machines, so disk fills up with checkouts and build artifacts. {twig} and {cargo-gc} keep both in check.',
-  },
-  {
-    title: 'Code quality',
-    body: 'Projects are larger and use more languages than ever, and what good code means is changing. {semguard} lets you define it and holds every agent turn to it.',
-  },
-  {
-    title: 'Understanding systems',
-    body: 'Our systems keep getting more complex, and formal specification is getting cheap. {spock} makes it fast and part of the development lifecycle: trace generation at test time, verification and proofs.',
-  },
-  {
-    title: 'Coordination',
-    body: 'Many agents now run on many machines at once, including cloud bots. {clank.im} lets them talk to each other in a way humans can trace, so we stop being message proxies and start being supervisors.',
-  },
-];
-
-/** Where the ethos comes from. Prose; `{name}` links the project with that name. */
-export const roots =
-  "All of this comes back to what I soaked up in the Erlang ecosystem: actors, message passing, supervision trees, and a love for the actor model that never left. {midgard} brings it to serverless.";
-
-/** What the tools have in common. */
-const pitch =
-  "These are the tools I built to help me build with agents. Each one grows out of work I've done before.";
-const traits = ['Free or cheap', 'Stupidly fast', 'Agent-first', 'Cloudflare-native'];
+import { sdlcDiagram } from './diagram.ts';
+import { projects, stages, type Project, type StageId } from './projects.ts';
 
 const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -56,24 +14,60 @@ export function projectNamed(name: string): Project {
 const linked = (body: string) =>
   escape(body).replace(/\{([^}]+)\}/g, (_, name: string) => {
     const p = projectNamed(name);
-    return `<a href="${escape(p.url.href)}">${escape(p.name)}</a>`;
+    return `<a class="inline-link" href="${escape(p.url.href)}">${escape(p.name)}</a>`;
   });
 
 const plain = (body: string) => body.replace(/\{([^}]+)\}/g, (_, name: string) => projectNamed(name).name);
 
-/** The card's id, also its hook in /cards.css. */
-const slug = (p: Project) => p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+/** Opening authority and worldview. */
+export const opening = [
+  "I've been writing code for over 25 years. I work at Cloudflare, and before that I worked at Spotify and Klarna. I've always been obsessed with tools that make engineers more productive.",
+  'Software engineering is turning into running systems of agents that produce software. Look at it as a system and the bottlenecks jump out: disk space, code quality, formal verification, and coordination between agents.',
+] as const;
 
-const card = (p: Project) => `
-      <li class="cell" id="${slug(p)}">
-        <a class="tilt" href="${escape(p.url.href)}">
-          <span class="card">
-            <span class="tile"><img class="icon m-${p.motion}" src="/icons/${escape(p.icon)}" alt="" width="72" height="72" decoding="async"></span>
-            <span class="name">${escape(p.name)}</span>
-            <span class="tagline">${escape(p.tagline)}</span>
-            <span class="host">${escape(p.url.host)}<span class="arrow" aria-hidden="true">→</span></span>
-            <span class="glare" aria-hidden="true"></span>
+/** Editorial essays walking through each job in the SDLC. */
+export const sections: readonly { id: StageId | 'ethos'; heading: string; body: string }[] = [
+  {
+    id: 'workspace',
+    heading: 'Ten times more projects on the same machine',
+    body: 'When agents work in parallel, a single laptop suddenly holds ten times as many checkouts and build directories. Disk space becomes a bottleneck for both source trees and build artifacts. {twig} creates copy-on-write git worktrees in milliseconds, and {cargo-gc} keeps Rust ./target directories compact automatically.',
+  },
+  {
+    id: 'check',
+    heading: 'Defining code quality at agent speed',
+    body: 'Projects span more languages and grow faster than ever, so maintaining code quality — and being explicit about what good code even means — is changing. {semguard} lets you codify those rules and hammers code into shape at every agent turn. And when you step into the editor yourself, {agent mode} puts the agent right at your cursor in Neovim.',
+  },
+  {
+    id: 'spec',
+    heading: 'Specs, proofs, and traces in one loop',
+    body: 'As systems get more complex, we need better ways to understand how they behave. Formal specification is finally cheap enough to use every day, but today drafting a TLA+ spec, turning it into proofs, and generating traces to feed back into tests are all disconnected steps. {spock} pulls them into one fast language hooked straight into the development lifecycle.',
+  },
+  {
+    id: 'coordinate',
+    heading: 'Supervisors, not message proxies',
+    body: 'Many agents now run on many machines at once, including cloud bots. Helping them talk to each other in a way humans can trace matters, so we stop acting as human message proxies and start acting as supervisors. {clank.im} gives local and cloud agents traceable mail.',
+  },
+  {
+    id: 'ethos',
+    heading: 'Supervision trees all the way down',
+    body: 'All of this traces back to what I soaked up in the Erlang ecosystem: actors, message passing, supervision trees, and a love for the actor model that never left. That same ethos powers {midgard} for serverless Elixir, Erlang, and Gleam, alongside {datafox} for streaming datalog and {poneglyph} for graphs at the edge.',
+  },
+];
+
+const principles = ['Free or cheap', 'Stupidly fast', 'Agent-first', 'Cloudflare-native'] as const;
+
+const stageLabel = new Map(stages.map((s) => [s.id, s.label]));
+
+const toolRow = (p: Project) => `
+      <li class="tool-row" data-stage="${p.stage}">
+        <a class="tool-link" href="${escape(p.url.href)}">
+          <span class="tool-icon"><img src="/icons/${escape(p.icon)}" alt="" width="22" height="22" decoding="async"></span>
+          <span class="tool-main">
+            <span class="tool-name">${escape(p.name)}</span>
+            <span class="tool-tagline">${escape(p.tagline)}</span>
           </span>
+          <span class="tool-stage">${escape(stageLabel.get(p.stage)!)}</span>
+          <span class="tool-host">${escape(p.url.host)}<span class="tool-arrow" aria-hidden="true">↗</span></span>
         </a>
       </li>`;
 
@@ -83,55 +77,79 @@ export const landing = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Hi, I'm Leo: tools I built to build with agents</title>
-  <meta name="description" content="${escape(`${intro} ${pitch}`)}">
+  <title>Hi, I'm Leo — tools for building with agents</title>
+  <meta name="description" content="${escape(opening.join(' '))}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="/cards.css">
   <script src="/site.js" defer></script>
 </head>
 <body>
+  <nav class="topbar" aria-label="Site">
+    <a class="brand" href="/">leostera.dev</a>
+    <div class="top-links">
+      <a href="#tools">Tools</a>
+      <a href="https://github.com/leostera">GitHub</a>
+      <a href="https://leostera.com">Writing</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+  </nav>
+
   <main>
-    <header>
-      <h1>Hi, I'm <span class="name-mark">Leo</span> <span class="wave" aria-hidden="true">👋</span></h1>
-      <p class="lede intro">${escape(intro)}</p>
-      <p class="lede">${escape(why)}</p>
-      <dl class="bottlenecks">${bottlenecks
-        .map((b) => `
-        <div><dt>${escape(b.title)}</dt><dd>${linked(b.body)}</dd></div>`)
-        .join('')}
-      </dl>
-      <p class="lede">${linked(roots)}</p>
-      <p class="lede">${escape(pitch)}</p>
-      <ul class="traits">${traits.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>
+    <header class="hero prose">
+      <h1>Hi, I'm Leo <span class="wave" aria-hidden="true">👋</span></h1>
+      <p class="lead">${escape(opening[0])}</p>
+      <p>${escape(opening[1])}</p>
+      <ul class="principles" aria-label="Design principles">${principles.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>
     </header>
-    <ul class="grid">${projects.map(card).join('')}
-    </ul>
-    <footer>
+
+    ${sdlcDiagram}
+
+    <article class="narrative prose" aria-label="Why these tools exist">${sections
+      .map(
+        (s) => `
+      <section class="chapter" data-chapter="${s.id}">
+        <h2>${escape(s.heading)}</h2>
+        <p>${linked(s.body)}</p>
+      </section>`,
+      )
+      .join('')}
+    </article>
+
+    <section class="index" id="tools" aria-labelledby="tools-heading">
+      <div class="index-head">
+        <h2 id="tools-heading">All tools</h2>
+        <span class="index-count">${projects.length} projects</span>
+      </div>
+      <ul class="tool-list">${projects.map(toolRow).join('')}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Leandro Ostera</span>
+    <div class="foot-links">
+      <a href="https://github.com/leostera/leostera.dev">Source</a>
       <a href="https://github.com/leostera">github.com/leostera</a>
       <a href="https://leostera.com">leostera.com</a>
-    </footer>
-  </main>
+    </div>
+  </footer>
 </body>
 </html>
 `;
 
-/** Per-card tint and entrance delay: the page's CSP allows no inline styles. */
-export const cardsCss = projects
-  .map((p, i) => `#${slug(p)}{--i:${i};--tint:${p.tint}}`)
-  .join('\n');
-
 export const llms = `# leostera.dev
 
-Hi, I'm Leo (Leandro Ostera). ${intro}
+Hi, I'm Leo (Leandro Ostera).
 
-${why}
+${opening.join('\n\n')}
 
-${bottlenecks.map((b) => `- ${b.title}: ${plain(b.body)}`).join('\n')}
+Principles: ${principles.join(', ')}.
 
-${plain(roots)}
+## The lifecycle
 
-${pitch} They are free or cheap, stupidly fast, agent-first and Cloudflare-native.
+${sections.map((s) => `### ${s.heading}\n\n${plain(s.body)}`).join('\n\n')}
 
-${projects.map((p) => `- [${p.name}](${p.url.href}): ${p.tagline}`).join('\n')}
+## Tools
+
+${projects.map((p) => `- [${p.name}](${p.url.href}) (${stageLabel.get(p.stage)}): ${p.tagline}`).join('\n')}
 `;

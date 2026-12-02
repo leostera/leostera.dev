@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       name: 'leostera-dev-site',
       compatibilityDate: '2026-11-15',
       entrypoint,
-      assets: { notFoundHandling: 'none', runWorkerFirst: ['/', '/cards.css', '/llms.txt'] },
+      assets: { notFoundHandling: 'none', runWorkerFirst: ['/', '/llms.txt'] },
       domains: local ? [] : ['leostera.dev'],
       workersDev: false,
       previewUrls: false,
