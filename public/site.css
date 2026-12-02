@@ -193,6 +193,16 @@ h1 {
   stroke-width: 1;
   stroke-dasharray: 4 4;
 }
+.dg-zone {
+  fill: color-mix(in oklab, var(--card) 55%, transparent);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.dg-zone-label {
+  fill: var(--subtle);
+  font: 600 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.08em;
+}
 .dg-actor rect {
   fill: var(--card);
   stroke: var(--line-strong);

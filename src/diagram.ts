@@ -10,15 +10,17 @@ type NodeLayout = {
   w: number;
   h: number;
   step: string;
+  /** Optional second line of tool names when three tools share a box. */
+  splitTools?: boolean;
 };
 
 const nodes: readonly NodeLayout[] = [
-  { id: 'coordinate', x: 320, y: 26, w: 280, h: 66, step: 'SUPERVISION' },
-  { id: 'spec', x: 36, y: 158, w: 206, h: 72, step: '01' },
-  { id: 'workspace', x: 357, y: 158, w: 206, h: 72, step: '02' },
-  { id: 'edit', x: 678, y: 158, w: 206, h: 72, step: '03' },
-  { id: 'check', x: 524, y: 298, w: 224, h: 72, step: '04' },
-  { id: 'runtime', x: 172, y: 298, w: 224, h: 72, step: '05' },
+  { id: 'coordinate', x: 330, y: 28, w: 320, h: 68, step: 'SUPERVISION' },
+  { id: 'spec', x: 38, y: 182, w: 146, h: 74, step: '01' },
+  { id: 'workspace', x: 210, y: 182, w: 146, h: 74, step: '02' },
+  { id: 'edit', x: 382, y: 182, w: 146, h: 74, step: '03' },
+  { id: 'check', x: 554, y: 182, w: 146, h: 74, step: '04' },
+  { id: 'runtime', x: 762, y: 182, w: 180, h: 74, step: '05', splitTools: true },
 ];
 
 type Edge = {
@@ -32,57 +34,53 @@ type Edge = {
 const edges: readonly Edge[] = [
   // Supervision bus (top plane)
   {
-    d: 'M 228 59 L 316 59',
+    d: 'M 222 61 L 326 61',
     stages: ['coordinate'],
-    label: { x: 272, y: 49, text: 'supervise' },
+    label: { x: 274, y: 52, text: 'supervise' },
   },
   {
-    d: 'M 604 59 L 692 59',
+    d: 'M 650 61 L 754 61',
     stages: ['coordinate'],
-    label: { x: 648, y: 49, text: 'messages' },
+    label: { x: 702, y: 52, text: 'messages' },
   },
-  // Supervision tree branches down into the execution loop
-  { d: 'M 460 92 L 460 154', stages: ['coordinate', 'workspace'], feedback: true },
-  { d: 'M 460 120 C 310 120, 139 120, 139 154', stages: ['coordinate', 'spec'], feedback: true },
-  { d: 'M 460 120 C 610 120, 781 120, 781 154', stages: ['coordinate', 'edit'], feedback: true },
-  // Main clockwise SDLC loop
+  // Supervision tree dropping into both environments
   {
-    d: 'M 242 194 L 353 194',
-    stages: ['spec', 'workspace'],
-    label: { x: 298, y: 184, text: 'invariants' },
-  },
-  {
-    d: 'M 563 194 L 674 194',
-    stages: ['workspace', 'edit'],
-    label: { x: 618, y: 184, text: 'worktrees' },
-  },
-  {
-    d: 'M 786 230 C 786 296, 786 334, 752 334',
-    stages: ['edit', 'check'],
-    label: { x: 800, y: 288, text: 'every turn', anchor: 'start' },
-  },
-  {
-    d: 'M 524 334 L 400 334',
-    stages: ['check', 'runtime'],
-    label: { x: 462, y: 354, text: 'verified code' },
-  },
-  {
-    d: 'M 172 334 C 134 334, 134 296, 134 234',
-    stages: ['runtime', 'spec'],
-    label: { x: 120, y: 288, text: 'state & faults', anchor: 'end' },
-  },
-  // Inner feedback loops
-  {
-    d: 'M 206 230 C 284 268, 466 268, 566 296',
-    stages: ['spec', 'check'],
+    d: 'M 490 96 L 490 116 L 370 116 L 370 132',
+    stages: ['coordinate', 'spec', 'workspace', 'edit', 'check'],
     feedback: true,
-    label: { x: 386, y: 256, text: 'traces → tests' },
   },
   {
-    d: 'M 692 298 C 692 264, 710 254, 722 234',
+    d: 'M 490 96 L 490 116 L 852 116 L 852 132',
+    stages: ['coordinate', 'runtime'],
+    feedback: true,
+  },
+  // Classic left-to-right SDLC flow
+  { d: 'M 184 219 L 206 219', stages: ['spec', 'workspace'] },
+  { d: 'M 356 219 L 378 219', stages: ['workspace', 'edit'] },
+  { d: 'M 528 219 L 550 219', stages: ['edit', 'check'] },
+  {
+    d: 'M 700 219 L 758 219',
+    stages: ['check', 'runtime'],
+    label: { x: 730, y: 209, text: 'deploy' },
+  },
+  // Nested feedback loops (inner to outer)
+  {
+    d: 'M 604 256 C 604 282, 478 282, 478 260',
     stages: ['check', 'edit'],
     feedback: true,
-    label: { x: 682, y: 268, text: 'lint feedback', anchor: 'end' },
+    label: { x: 541, y: 290, text: 'lint feedback' },
+  },
+  {
+    d: 'M 128 256 C 128 340, 636 340, 636 260',
+    stages: ['spec', 'check'],
+    feedback: true,
+    label: { x: 382, y: 336, text: 'traces → tests' },
+  },
+  {
+    d: 'M 852 256 L 852 384 C 852 394, 844 394, 834 394 L 114 394 C 102 394, 96 388, 96 378 L 96 260',
+    stages: ['runtime', 'spec'],
+    feedback: true,
+    label: { x: 474, y: 412, text: 'production behavior & faults → spec' },
   },
 ];
 
@@ -90,16 +88,20 @@ const stageById = new Map(stages.map((s) => [s.id, s]));
 
 function renderNode(n: NodeLayout): string {
   const stage = stageById.get(n.id)!;
-  const tools = projectsForStage(n.id)
-    .map((p) => p.name)
-    .join(' · ');
+  const toolNames = projectsForStage(n.id).map((p) => p.name);
   const cx = n.x + n.w / 2;
+
+  const toolsSvg = n.splitTools
+    ? `<text class="dg-tools" x="${cx}" y="${n.y + 53}" text-anchor="middle">${esc(toolNames.slice(0, 2).join(' · '))}</text>
+        <text class="dg-tools" x="${cx}" y="${n.y + 66}" text-anchor="middle">${esc(toolNames.slice(2).join(' · '))}</text>`
+    : `<text class="dg-tools" x="${cx}" y="${n.y + 58}" text-anchor="middle">${esc(toolNames.join(' · '))}</text>`;
+
   return `
-      <g class="dg-node" data-stage="${n.id}" tabindex="0" role="button" aria-label="${esc(stage.label)}: ${esc(tools)}">
+      <g class="dg-node" data-stage="${n.id}" tabindex="0" role="button" aria-label="${esc(stage.label)}: ${esc(toolNames.join(', '))}">
         <rect class="dg-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" />
-        <text class="dg-step" x="${cx}" y="${n.y + 19}" text-anchor="middle">${esc(n.step)}</text>
-        <text class="dg-title" x="${cx}" y="${n.y + 40}" text-anchor="middle">${esc(stage.label)}</text>
-        <text class="dg-tools" x="${cx}" y="${n.y + 57}" text-anchor="middle">${esc(tools)}</text>
+        <text class="dg-step" x="${cx}" y="${n.y + 18}" text-anchor="middle">${esc(n.step)}</text>
+        <text class="dg-title" x="${cx}" y="${n.y + 39}" text-anchor="middle">${esc(stage.label)}</text>
+        ${toolsSvg}
       </g>`;
 }
 
@@ -115,13 +117,13 @@ function renderEdge(e: Edge): string {
       </g>`;
 }
 
-/** Interactive monochrome SVG of the agent-era SDLC and its supervision tree. */
+/** Interactive monochrome SVG of the dev-to-production SDLC and its supervision plane. */
 export const sdlcDiagram = `
   <section class="diagram-section" aria-labelledby="sdlc-heading">
     <div class="diagram-head">
       <div>
-        <h2 id="sdlc-heading">The lifecycle</h2>
-        <p class="diagram-sub">Where each tool hooks into the feedback loops. Select a stage to trace it.</p>
+        <h2 id="sdlc-heading">From dev machine to production</h2>
+        <p class="diagram-sub">Where each tool hooks into the lifecycle and its feedback loops. Select a stage to trace it.</p>
       </div>
       <div class="t-tabs" role="tablist" aria-label="SDLC stage">
         <span class="t-tabs-pill" aria-hidden="true"></span>
@@ -135,21 +137,29 @@ export const sdlcDiagram = `
     </div>
 
     <div class="diagram-stage" data-active="all">
-      <div class="dg-scroll"><svg class="dg-svg" viewBox="0 0 920 396" role="img" aria-label="Agent-era software development lifecycle showing supervision tree and feedback loops">
+      <div class="dg-scroll"><svg class="dg-svg" viewBox="0 0 980 426" role="img" aria-label="Left-to-right software development lifecycle from dev machine to production, with a supervision plane above and feedback loops below">
         <defs>
           <marker id="dg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="currentColor" />
           </marker>
         </defs>
 
-        <rect class="dg-plane" x="20" y="14" width="880" height="90" rx="14" />
+        <rect class="dg-plane" x="20" y="14" width="940" height="94" rx="14" />
+        <text class="dg-zone-label" x="34" y="29">SUPERVISION PLANE</text>
+
+        <rect class="dg-zone" x="20" y="136" width="700" height="230" rx="14" />
+        <text class="dg-zone-label" x="36" y="158">DEV MACHINE</text>
+
+        <rect class="dg-zone" x="746" y="136" width="214" height="230" rx="14" />
+        <text class="dg-zone-label" x="762" y="158">PRODUCTION · EDGE</text>
+
         <g class="dg-actor">
-          <rect x="44" y="37" width="184" height="44" rx="22" />
-          <text x="136" y="63" text-anchor="middle">Human supervisor</text>
+          <rect x="44" y="40" width="176" height="42" rx="21" />
+          <text x="132" y="65" text-anchor="middle">Human supervisor</text>
         </g>
         <g class="dg-actor">
-          <rect x="692" y="37" width="184" height="44" rx="22" />
-          <text x="784" y="63" text-anchor="middle">Local &amp; cloud agents</text>
+          <rect x="760" y="40" width="176" height="42" rx="21" />
+          <text x="848" y="65" text-anchor="middle">Local &amp; cloud agents</text>
         </g>
 
         <g class="dg-edges">${edges.map(renderEdge).join('')}
@@ -160,7 +170,7 @@ export const sdlcDiagram = `
 
       <div class="diagram-detail" aria-live="polite">
         <div class="detail-panel is-active" data-panel="all">
-          <p class="detail-text"><strong>One supervised loop.</strong> Specs generate traces for tests, semantic lints guard every edit turn, copy-on-write workspaces keep parallel branches cheap, and axo + clank.im let you run and trace local and cloud agents as a supervisor instead of a message proxy.</p>
+          <p class="detail-text"><strong>Dev machine to production, supervised.</strong> Work moves left to right — spec, workspace, edit, check, deploy — while tight feedback loops pull lints, spec traces, and production behavior back into the cycle under one supervision plane.</p>
         </div>${stages
           .map((s) => {
             const tools = projectsForStage(s.id);
