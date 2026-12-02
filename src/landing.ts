@@ -11,12 +11,45 @@ export function projectNamed(name: string): Project {
   return p;
 }
 
-export const thesis = 'I believe in determinism and controlled chaos.';
+export const thesis = 'Above everything else, humans still need to understand.';
 
 export const opening =
-  "Software engineering is no longer typing code line by line. It is designing and supervising systems of agents that produce it. Agents bring the chaos — fast, parallel, stochastic. Our job is to wrap that chaos in deterministic feedback loops, so we ship a thousand times faster with better code and more correct systems.";
+  "When humans lose understanding, we stop making good decisions. Situational awareness has to be rooted in understanding. Software engineering is turning into designing and supervising systems of agents — and everything I build exists to help me understand what is happening across those systems.";
 
 export const byline = "Hi, I'm Leo 👋 — Cloudflare, previously Spotify and Klarna.";
+
+export const beliefs: readonly { num: string; title: string; detail: string }[] = [
+  {
+    num: '01',
+    title: 'Never redo work that has been done',
+    detail: "Do it once, do it well — and if you can't, do it fast.",
+  },
+  {
+    num: '02',
+    title: 'Determinism and controlled chaos',
+    detail: 'Let agents move fast and in parallel, wrapped in deterministic boundaries.',
+  },
+  {
+    num: '03',
+    title: 'Reproducibility',
+    detail: "If you can't reproduce a workspace, a build, or a failure trace, you don't understand it.",
+  },
+  {
+    num: '04',
+    title: 'Formal methods',
+    detail: 'Specs, proofs, and trace generation belong in the everyday feedback loop.',
+  },
+  {
+    num: '05',
+    title: 'Supervision',
+    detail: 'Actors, message passing, and supervision trees — humans steer instead of proxying messages.',
+  },
+  {
+    num: '06',
+    title: 'Interpretability',
+    detail: 'Every lint, trace, and agent conversation should stay legible to a human.',
+  },
+];
 
 export type Principle = {
   roman: string;
@@ -26,8 +59,6 @@ export type Principle = {
   prefer: string;
   /** The "Y" in "X over Y". */
   over: string;
-  /** One-line summary for the top tenets table. */
-  summary: string;
   /** The belief stated cleanly on its own. */
   body: string;
   /** Tools built to prove this principle in practice. */
@@ -41,8 +72,7 @@ export const principles: readonly Principle[] = [
     id: 'workspace',
     prefer: 'Disposable workspaces',
     over: 'precious checkouts',
-    summary: 'Parallel branches and build caches multiply without eating the disk.',
-    body: 'Ten agents on one machine means ten times as many checkouts and ten times as many build directories. Disk space stops being an afterthought and becomes an architectural constraint. Workspaces should be cheap to spawn in milliseconds, cheap to throw away, and self-compacting.',
+    body: 'Ten agents on one machine means ten times as many checkouts and build directories. Never redo copies or rebuilds that have already been done: copy-on-write worktrees spin up in milliseconds, and build caches stay reproducible and self-compacting without eating the disk.',
     proof: ['twig', 'cargo-gc'],
   },
   {
@@ -51,8 +81,7 @@ export const principles: readonly Principle[] = [
     id: 'check',
     prefer: 'Executable taste',
     over: 'style guides',
-    summary: 'Quality rules fire deterministically at every agent turn, not in PR review.',
-    body: 'Projects span more languages and grow faster than any human can police line by line. Prose guidelines rot the moment agents start shipping. Codify what good code means as fast semantic checks that fire at every turn — and when you do step into the editor yourself, keep the agent right at your cursor.',
+    body: 'Projects span more languages and grow faster than any human can police line by line. Codify what good code means once and enforce it deterministically at every agent turn — and when you step into the editor to understand or steer directly, keep the agent right at your cursor.',
     proof: ['semguard', 'agent mode'],
   },
   {
@@ -61,8 +90,7 @@ export const principles: readonly Principle[] = [
     id: 'spec',
     prefer: 'Closed formal loops',
     over: 'isolated verification',
-    summary: 'Specs, proofs, traces, and tests belong in one cycle.',
-    body: 'As systems get more complex, intuition stops scaling. Formal specification is finally cheap enough to use every day, yet drafting a TLA+ spec, turning it into proofs, and feeding traces back into tests are still disconnected chores. Collapse them into one fast language wired directly into the build and test loop.',
+    body: 'As systems get more complex, intuition stops scaling and understanding gets harder to hold onto. Formal specification is finally cheap enough to use every day, yet drafting a TLA+ spec, turning it into proofs, and turning traces into reproducible tests are still disconnected steps. Pull them into one fast loop.',
     proof: ['spock'],
   },
   {
@@ -71,25 +99,23 @@ export const principles: readonly Principle[] = [
     id: 'coordinate',
     prefer: 'Supervision',
     over: 'message proxying',
-    summary: 'Agents coordinate directly in traceable threads; humans steer.',
-    body: 'Agents now run across laptops and cloud sandboxes at the same time. If you are copy-pasting status between terminals, you are the bottleneck. Give local and cloud agents a shared workspace and traceable mail so they talk directly while you act as a supervisor.',
+    body: 'Agents now run across laptops and cloud sandboxes at the same time. Situational awareness breaks the moment humans become copy-paste proxies between terminals. Give local and cloud agents a shared workspace and traceable mail so they coordinate directly and every thread stays interpretable.',
     proof: ['axo', 'clank.im'],
   },
   {
     roman: 'V',
     num: '05',
     id: 'ethos',
-    prefer: 'Real substrates',
+    prefer: 'Supervision trees and real substrates',
     over: 'fragile glue',
-    summary: 'Supervision trees all the way down, built on fast engines and edge databases.',
-    body: "None of this is accidental: it comes straight from the Erlang ethos I soaked up for years — actors, message passing, supervision trees, and letting isolated processes fail and recover inside deterministic boundaries. Underneath the stack sit two foundations: a fast streaming datalog engine for building tools, and a Cloudflare-native graph database for building systems.",
+    body: 'All of this comes back to the Erlang ethos I soaked up for years: actors, message passing, supervision trees, and controlled chaos inside clear boundaries. Underneath the stack sit two foundations: a fast streaming datalog engine I use to build tools, and a Cloudflare-native graph database I use to build systems.',
     proof: ['datafox', 'poneglyph'],
   },
 ];
 
 const constraints = ['Free or cheap', 'Stupidly fast', 'Agent-first', 'Cloudflare-native'] as const;
 const signoff =
-  "Everything here is built to be free or cheap, stupidly fast, agent-first, and Cloudflare-native — rooted in work I've done before.";
+  "Everything here is built to be free or cheap, stupidly fast, agent-first, and Cloudflare-native — rooted in work I've done before, all aimed at keeping humans in understanding and control.";
 
 const stageLabel = new Map(stages.map((s) => [s.id, s.label]));
 
@@ -129,7 +155,7 @@ export const landing = `<!doctype html>
   <nav class="topbar" aria-label="Site">
     <a class="brand" href="/">leostera.dev</a>
     <div class="top-links">
-      <a href="#tenets">Tenets</a>
+      <a href="#beliefs">Beliefs</a>
       <a href="#lifecycle">Lifecycle</a>
       <a href="#principles">Principles</a>
       <a href="#tools">Stack</a>
@@ -147,20 +173,18 @@ export const landing = `<!doctype html>
       <ul class="principles" aria-label="Engineering constraints">${constraints.map((t) => `<li>${escape(t)}</li>`).join('')}</ul>
     </header>
 
-    <section class="tenets" id="tenets" aria-labelledby="tenets-heading">
+    <section class="tenets" id="beliefs" aria-labelledby="beliefs-heading">
       <div class="section-meta">
-        <h2 id="tenets-heading">The five tenets</h2>
-        <span class="meta-code">DETERMINISM × CONTROLLED CHAOS</span>
+        <h2 id="beliefs-heading">What I believe</h2>
+        <span class="meta-code">SITUATIONAL AWARENESS ROOTED IN UNDERSTANDING</span>
       </div>
-      <ol class="tenet-list">${principles
+      <ol class="tenet-list">${beliefs
         .map(
-          (p) => `
-        <li>
-          <a class="tenet-row" href="#p-${p.num}">
-            <span class="tenet-num">${p.num}</span>
-            <span class="tenet-claim"><strong>${escape(p.prefer)}</strong> <span class="tenet-over">over ${escape(p.over)}</span></span>
-            <span class="tenet-summary">${escape(p.summary)}</span>
-          </a>
+          (b) => `
+        <li class="belief-row">
+          <span class="tenet-num">${b.num}</span>
+          <span class="tenet-claim"><strong>${escape(b.title)}</strong></span>
+          <span class="tenet-summary">${escape(b.detail)}</span>
         </li>`,
         )
         .join('')}
@@ -223,11 +247,11 @@ ${opening}
 ${byline}
 Constraints: ${constraints.join(', ')}.
 
-## The five tenets
+## What I believe
 
-${principles.map((p) => `${p.num}. ${p.prefer} over ${p.over} — ${p.summary}`).join('\n')}
+${beliefs.map((b) => `${b.num}. ${b.title} — ${b.detail}`).join('\n')}
 
-## Principles
+## In the lifecycle
 
 ${principles
   .map(
