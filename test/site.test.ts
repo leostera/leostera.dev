@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { projects } from '../src/projects.ts';
 import { handle } from '../src/worker.ts';
+import { bottlenecks, projectNamed, roots } from '../src/landing.ts';
 
 const get = (path: string, method = 'GET') => handle(new Request(`https://leostera.dev${path}`, { method }));
 
@@ -48,5 +49,20 @@ describe('card styles', () => {
   test('every card on the page has the id its style targets', async () => {
     const [html, css] = await Promise.all([get('/')!.text(), get('/cards.css')!.text()]);
     for (const [, id] of css.matchAll(/#([a-z0-9-]+)\{/g)) expect(html).toContain(`id="${id}"`);
+  });
+});
+
+describe('narrative', () => {
+  test('every project it names exists and is linked', async () => {
+    const html = await get('/')!.text();
+    for (const body of [...bottlenecks.map((b) => b.body), roots])
+      for (const [, name] of body.matchAll(/\{([^}]+)\}/g)) {
+        const p = projectNamed(name!);
+        expect(html).toContain(`<a href="${p.url.href}">${p.name}</a>`);
+      }
+  });
+
+  test('llms.txt has no unresolved project placeholders', async () => {
+    expect(await get('/llms.txt')!.text()).not.toMatch(/\{[^}]+\}/);
   });
 });
