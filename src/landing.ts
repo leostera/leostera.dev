@@ -5,8 +5,7 @@ const escape = (s: string) =>
 
 const displayUrl = (u: URL) => (u.pathname === '/' ? u.host : `${u.host}${u.pathname}`);
 
-export const quote =
-  "Above everything else, humans still need to understand. When humans lose understanding, we stop making good decisions. Situational awareness needs to be rooted in understanding — everything I build is to help me understand better what's happening.";
+export const quote = "Everything I build is to help me understand better what's happening.";
 
 const toolRow = (p: Project) => `
       <li class="tool-row">

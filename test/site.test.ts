@@ -10,7 +10,7 @@ const get = (path: string, method = 'GET') => handle(new Request(`https://leoste
 describe('leostera.dev', () => {
   test('renders the quote and links every project', async () => {
     const html = await get('/')!.text();
-    expect(html).toContain('humans still need to understand');
+    expect(html).toContain("Everything I build is to help me understand better what&#39;s happening.");
     for (const p of projects) expect(html).toContain(`href="${p.url.href}"`);
   });
 
