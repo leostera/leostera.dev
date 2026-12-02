@@ -132,6 +132,7 @@ export const sdlcDiagram = `
   <section class="diagram-section" id="lifecycle" aria-labelledby="sdlc-heading">
     <div class="diagram-head">
       <div>
+        <p class="fig-label">FIG. 01 — THE SUPERVISED LIFECYCLE</p>
         <h2 id="sdlc-heading">From dev machine to production</h2>
         <p class="diagram-sub">Where each tool hooks into the lifecycle and its feedback loops. Select a stage to trace it.</p>
       </div>

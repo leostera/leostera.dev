@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { projectNamed, sections } from '../src/landing.ts';
+import { principles, projectNamed } from '../src/landing.ts';
 import { projects, stages } from '../src/projects.ts';
 import { handle } from '../src/worker.ts';
 
@@ -25,12 +25,12 @@ describe('leostera.dev', () => {
     }
   });
 
-  test('every project named in the narrative exists and is linked', async () => {
+  test('every proof tool in the manifesto exists and is linked', async () => {
     const html = await get('/')!.text();
-    for (const s of sections)
-      for (const [, name] of s.body.matchAll(/\{([^}]+)\}/g)) {
-        const p = projectNamed(name!);
-        expect(html).toContain(`href="${p.url.href}">${p.name}</a>`);
+    for (const pr of principles)
+      for (const name of pr.proof) {
+        const p = projectNamed(name);
+        expect(html).toContain(`href="${p.url.href}"`);
       }
   });
 
